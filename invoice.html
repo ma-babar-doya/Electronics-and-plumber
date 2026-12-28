@@ -1,0 +1,36 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>কোটেশন ও ইনভয়েস | মা বাবার দোয়া</title>
+<style>body{margin:0 auto;max-width:640px;padding:16px;font:16px/1.6 sans-serif;background:#fff;color:#101828}
+input,select,textarea,button{box-sizing:border-box;width:100%;padding:11px;margin:4px 0;border:1px solid #94a3b8;border-radius:8px;font:inherit}
+button{background:#1747d1;color:#fff;border:0}table{width:100%;border-collapse:collapse}td,th{border:1px solid #cbd5e1;padding:6px;text-align:left}
+#doc{border-top:8px solid #101828;margin-top:18px;padding-top:8px}@media print{.no{display:none}}</style></head><body>
+<div class="no"><a href="index.html">← হোম</a><p id="msg" role="status"></p>
+<form id="find"><h3>আপনার ইনভয়েস দেখুন</h3><input name="p_code" placeholder="INV নম্বর" required><input name="p_phone" placeholder="মোবাইল" required><button>দেখুন</button></form>
+<form id="make" hidden><h3>নতুন তৈরি করুন (Admin)</h3><select name="kind"><option>ইনভয়েস</option><option>কোটেশন</option></select>
+<input name="name" placeholder="গ্রাহকের নাম" required><input name="phone" placeholder="মোবাইল (01XXXXXXXXX)" pattern="01[0-9]{9}" required><input name="booking_code" placeholder="Booking ID (ঐচ্ছিক)">
+<textarea name="items" rows="4" required placeholder="প্রতি লাইনে: বিবরণ, পরিমাণ, একক দাম&#10;তার, 10, 25"></textarea>
+<input name="discount" type="number" min="0" step="0.01" placeholder="ছাড়"><input name="paid" type="number" min="0" step="0.01" placeholder="পরিশোধিত"><button>সংরক্ষণ করুন</button></form></div>
+<div id="doc" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>window.SB_URL='https://ybqrozjifhsnvavarkxa.supabase.co';
+window.SB_KEY='sb_publishable_DBwy-7PiN3LxYiH1EbQDdA_k_TAq5CL';
+</script>
+<script>
+var $=function(i){return document.getElementById(i)},say=function(t){$('msg').textContent=t},db=supabase.createClient(window.SB_URL,window.SB_KEY);
+function el(t,v,p){var e=document.createElement(t);if(v!=null)e.textContent=v;p.append(e);return e}
+function show(x){var D=$('doc');D.hidden=false;D.textContent='';
+el('h2','মা বাবার দোয়া ইলেকট্রনিক্স ও প্লাম্বার',D);el('div','উলিপুর, কুড়িগ্রাম | 01302703549',D);
+el('h3',x.kind+' '+x.code,D);el('div',x.name+' | '+x.phone+(x.booking_code?' | '+x.booking_code:''),D);el('div','তারিখ: '+new Date(x.created_at).toLocaleDateString('bn-BD'),D);
+var T=el('table',null,D),row=function(a,c){var r=el('tr',null,T);a.forEach(function(v){el(c||'td',v,r)})},sum=0;
+row(['বিবরণ','পরিমাণ','দাম','মোট'],'th');x.items.forEach(function(i){var m=i.q*i.p;sum+=m;row([i.d,i.q,i.p,m.toFixed(2)])});
+var total=Math.max(sum-x.discount,0);el('p','ছাড়: '+x.discount+' | সর্বমোট: ৳'+total.toFixed(2),D);
+if(x.kind==='ইনভয়েস')el('p','পরিশোধিত: ৳'+x.paid+' | বকেয়া: ৳'+Math.max(total-x.paid,0).toFixed(2),D);
+var b=el('button','প্রিন্ট / PDF',D);b.className='no';b.onclick=function(){print()};
+var w=el('button','WhatsApp-এ গ্রাহককে পাঠান',D);w.className='no';w.onclick=function(){location.href='https://wa.me/88'+x.phone+'?text='+encodeURIComponent(x.kind+' নম্বর: '+x.code+'\nসর্বমোট: ৳'+total.toFixed(2)+'\nদেখুন: '+location.href.split('?')[0])}}
+$('find').onsubmit=async function(e){e.preventDefault();say('');var r=await db.rpc('get_invoice',Object.fromEntries(new FormData(this)));
+if(r.error)return say(r.error.message);if(!r.data.length){$('doc').hidden=true;return say('পাওয়া যায়নি।')}show(r.data[0])};
+$('make').onsubmit=async function(e){e.preventDefault();var o=Object.fromEntries(new FormData(this)),bad=false;
+o.items=o.items.trim().split('\n').map(function(l){var a=l.split(',').map(function(v){return v.trim()}),i={d:a[0],q:Number(a[1]),p:Number(a[2])};if(a.length!==3||!i.d||!(i.q>0)||!(i.p>=0))bad=true;return i});
+if(bad)return say('প্রতি লাইনে লিখুন: বিবরণ, পরিমাণ, দাম (ইংরেজি সংখ্যায়)');
+o.discount=Number(o.discount)||0;o.paid=Number(o.paid)||0;var r=await db.from('invoices').insert(o).select().single();
+if(r.error)return say(r.error.message);say('সংরক্ষণ হয়েছে');this.reset();show(r.data)};
+db.rpc('is_admin').then(function(r){$('make').hidden=r.data!==true});
+</script></body></html>

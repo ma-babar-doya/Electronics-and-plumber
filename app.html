@@ -6,7 +6,7 @@ button{background:#2563eb;color:#fff;border:0;cursor:pointer}a{color:#2563eb}bod
 section{background:#fbf8f0;border:2px solid #fff;border-top:10px solid #101828;box-shadow:0 6px 0 #0002}
 button{background:#1747d1;box-shadow:0 4px 0 #0d2a80;font-weight:700}button:active{transform:translateY(3px);box-shadow:none}</style></head><body>
 <a href="index.html">← হোম</a>
-<p class="tabs"><a href="app.html?p=book">বুকিং</a> · <a href="app.html?p=track">ট্র্যাকিং</a> · <a href="app.html?p=acc">অ্যাকাউন্ট</a></p>
+<p class="tabs"><a href="app.html?p=book">বুকিং</a> · <a href="app.html?p=track">ট্র্যাকিং</a> · <a href="app.html?p=acc">অ্যাকাউন্ট</a> · <a href="invoice.html">ইনভয়েস</a></p>
 <style>body[data-p] section{display:none}body[data-p="book"] #book,body[data-p="track"] #track,body[data-p="acc"] #acc{display:block}</style>
 <script>(function(){var p=new URLSearchParams(location.search).get('p');document.body.dataset.p=['book','track','acc'].indexOf(p)<0?'acc':p})()</script>
 <p id="msg" role="status"></p>
@@ -18,7 +18,9 @@ button{background:#1747d1;box-shadow:0 4px 0 #0d2a80;font-weight:700}button:acti
 <section id="acc"><h2>অ্যাকাউন্ট</h2><form id="lf"><input name="email" type="email" placeholder="ইমেইল" required><input name="password" type="password" minlength="8" placeholder="পাসওয়ার্ড" required>
 <button value="in">লগইন</button><button value="up">নতুন অ্যাকাউন্ট</button></form><button id="out" hidden>লগআউট</button><div id="list"></div></section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
+<script>window.SB_URL='https://ybqrozjifhsnvavarkxa.supabase.co';
+window.SB_KEY='sb_publishable_DBwy-7PiN3LxYiH1EbQDdA_k_TAq5CL';
+</script>
 <script>
 var URL_=window.SB_URL||'YOUR_',KEY=window.SB_KEY||'';
 var $=function(i){return document.getElementById(i)},say=function(t){$('msg').textContent=t;$('msg').scrollIntoView()};
