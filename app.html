@@ -1,0 +1,53 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>বুকিং ও অ্যাকাউন্ট | মা বাবার দোয়া</title>
+<style>body{margin:0 auto;max-width:640px;padding:16px;font:16px/1.7 sans-serif;background:#f8fafc;color:#0f172a}
+section{background:#fff;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 6px 20px #0001}
+input,select,textarea,button{box-sizing:border-box;width:100%;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #94a3b8;font:inherit}
+button{background:#2563eb;color:#fff;border:0;cursor:pointer}a{color:#2563eb}body{background:#e9e4d8 radial-gradient(#8886 1px,transparent 1.5px) 0 0/22px 22px}
+section{background:#fbf8f0;border:2px solid #fff;border-top:10px solid #101828;box-shadow:0 6px 0 #0002}
+button{background:#1747d1;box-shadow:0 4px 0 #0d2a80;font-weight:700}button:active{transform:translateY(3px);box-shadow:none}</style></head><body>
+<a href="index.html">← হোম</a>
+<p id="msg" role="status"></p>
+<section id="book"><h2>সার্ভিস বুকিং</h2><form id="bf">
+<input name="p_name" placeholder="নাম" required><input name="p_phone" placeholder="মোবাইল (01XXXXXXXXX)" pattern="01[0-9]{9}" required>
+<input name="p_service" id="svc" placeholder="কোন সেবা" required><input name="p_address" placeholder="ঠিকানা" required>
+<input name="p_date" type="date" aria-label="পছন্দের তারিখ"><textarea name="p_problem" placeholder="সমস্যার বিবরণ" required></textarea><label><input type="checkbox" required style="width:auto"> আমি <a href="terms.html">শর্তাবলি</a> মেনে নিচ্ছি</label><button>বুকিং জমা দিন</button></form></section>
+<section id="track"><h2>বুকিং ট্র্যাকিং</h2><form id="tf"><input name="p_code" placeholder="Booking ID" required><input name="p_phone" placeholder="মোবাইল" required><button>অবস্থা দেখুন</button></form><p id="tr"></p></section>
+<section id="acc"><h2>অ্যাকাউন্ট</h2><form id="lf"><input name="email" type="email" placeholder="ইমেইল" required><input name="password" type="password" minlength="8" placeholder="পাসওয়ার্ড" required>
+<button value="in">লগইন</button><button value="up">নতুন অ্যাকাউন্ট</button></form><button id="out" hidden>লগআউট</button><div id="list"></div></section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+var URL_=window.SB_URL||'YOUR_',KEY=window.SB_KEY||'';
+var $=function(i){return document.getElementById(i)},say=function(t){$('msg').textContent=t;$('msg').scrollIntoView()};
+var data=function(f){var o=Object.fromEntries(new FormData(f));if(o.p_date==='')o.p_date=null;return o};
+$('svc').value=new URLSearchParams(location.search).get('s')||'';
+if(URL_.indexOf('YOUR_')===0){say('ডেটাবেজ এখনো সংযুক্ত হয়নি।');document.querySelectorAll('button').forEach(function(b){b.disabled=true})}
+else{var db=supabase.createClient(URL_,KEY),S=['Pending','Confirmed','Technician Assigned','In Progress','Completed','Cancelled'];
+$('bf').onsubmit=async function(e){e.preventDefault();var b=e.submitter;b.disabled=true;var r=await db.rpc('create_booking',data(this));b.disabled=false;
+if(r.error)return say('বুকিং হয়নি: '+r.error.message);done(r.data,data(this));this.reset();say('বুকিং সফল। ID লিখে রাখুন।')};
+$('tf').onsubmit=async function(e){e.preventDefault();var r=await db.rpc('track_booking',data(this)),x=r.data&&r.data[0];
+if(r.error||!x){$('tr').textContent=r.error?r.error.message:'কোনো বুকিং পাওয়া যায়নি।';return}timeline(x)};
+$('lf').onsubmit=async function(e){e.preventDefault();var up=e.submitter.value==='up',r=await db.auth[up?'signUp':'signInWithPassword'](data(this));
+if(r.error)return say(r.error.message);if(up&&!r.data.session)return say('ইমেইল খুলে অ্যাকাউন্ট যাচাই করুন।');load()};
+$('out').onclick=async function(){await db.auth.signOut();load()};
+async function load(){var u=(await db.auth.getSession()).data.session,L=$('list');L.textContent='';$('lf').hidden=!!u;$('out').hidden=!u;if(!u)return;
+var admin=(await db.rpc('is_admin')).data,r=await db.from('bookings').select('*').order('id',{ascending:false}).limit(100);
+if(r.error)return say(r.error.message);if(admin)tools(r.data);if(!r.data.length)L.textContent='কোনো বুকিং নেই।';
+r.data.forEach(function(x){var p=document.createElement('p');p.dataset.row=1;p.textContent=x.code+' | '+x.service+' | '+x.status+(admin?' | '+x.name+', '+x.phone+', '+x.address+' | '+x.problem:'');L.append(p);
+if(admin){var s=document.createElement('select');S.forEach(function(v){s.add(new Option(v,v,false,v===x.status))});
+s.onchange=async function(){var q=await db.from('bookings').update({status:s.value}).eq('id',x.id);say(q.error?q.error.message:'আপডেট হয়েছে');load()};L.append(s)}})}
+load()}
+
+function el(t,v,p){var e=document.createElement(t);if(v)e.textContent=v;if(p)p.append(e);return e}
+function done(id,d){var old=$('ok');if(old)old.remove();var box=el('div','',null);box.id='ok';$('book').append(box);el('h3','Booking ID: '+id,box);
+var b=el('button','ID কপি করুন',box);b.onclick=function(){navigator.clipboard.writeText(id).then(function(){say('কপি হয়েছে')},function(){say('কপি হয়নি, ID লিখে রাখুন')})};
+var w=el('button','WhatsApp-এ আমাদের জানান',box);w.onclick=function(){location.href='https://wa.me/8801302703549?text='+encodeURIComponent('নতুন বুকিং\nID: '+id+'\nনাম: '+d.p_name+'\nসেবা: '+d.p_service)}}
+function timeline(x){var T=$('tr');T.textContent='';el('b',x.service,T);
+if(x.status==='Cancelled'){el('div','❌ বুকিং বাতিল হয়েছে',T);return}
+var now=['Pending','Confirmed','Technician Assigned','In Progress','Completed'].indexOf(x.status);
+['বুকিং জমা হয়েছে','যাচাই করা হয়েছে','টেকনিশিয়ান নির্ধারিত','কাজ চলছে','কাজ সম্পন্ন'].forEach(function(n,i){el('div',(i<=now?'✅ ':'⚪ ')+n,T)})}
+function tools(rows){var L=$('list'),count=function(s){return rows.filter(function(r){return r.status===s}).length};
+el('p','মোট: '+rows.length+' | অপেক্ষমাণ: '+count('Pending')+' | চলছে: '+count('In Progress')+' | সম্পন্ন: '+count('Completed'),L);
+var q=el('input','',L);q.placeholder='ID, নাম বা মোবাইল দিয়ে খুঁজুন';
+q.oninput=function(){var v=q.value.trim().toLowerCase();L.querySelectorAll('p[data-row]').forEach(function(p){var h=p.textContent.toLowerCase().indexOf(v)<0;p.hidden=h;p.nextElementSibling.hidden=h})}}
+</script></body></html>
