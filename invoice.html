@@ -3,7 +3,7 @@
 input,select,textarea,button{box-sizing:border-box;width:100%;padding:11px;margin:4px 0;border:1px solid #94a3b8;border-radius:8px;font:inherit}
 button{background:#1747d1;color:#fff;border:0}table{width:100%;border-collapse:collapse}td,th{border:1px solid #cbd5e1;padding:6px;text-align:left}
 #doc{border-top:8px solid #101828;margin-top:18px;padding-top:8px}@media print{.no{display:none}}</style></head><body>
-<div class="no"><a href="index.html">← হোম</a><p id="msg" role="status"></p>
+<div class="no"><a href="index.html">হোম</a><p id="msg" role="status"></p>
 <form id="find"><h3>আপনার ইনভয়েস দেখুন</h3><input name="p_code" placeholder="INV নম্বর" required><input name="p_phone" placeholder="মোবাইল" required><button>দেখুন</button></form>
 <form id="make" hidden><h3>নতুন তৈরি করুন (Admin)</h3><select name="kind"><option>ইনভয়েস</option><option>কোটেশন</option></select>
 <input name="name" placeholder="গ্রাহকের নাম" required><input name="phone" placeholder="মোবাইল (01XXXXXXXXX)" pattern="01[0-9]{9}" required><input name="booking_code" placeholder="Booking ID (ঐচ্ছিক)">
@@ -33,4 +33,20 @@ if(bad)return say('প্রতি লাইনে লিখুন: বিবর
 o.discount=Number(o.discount)||0;o.paid=Number(o.paid)||0;var r=await db.from('invoices').insert(o).select().single();
 if(r.error)return say(r.error.message);say('সংরক্ষণ হয়েছে');this.reset();show(r.data)};
 db.rpc('is_admin').then(function(r){$('make').hidden=r.data!==true});
-</script></body></html>
+</script><style>.btn,form button,header button,.bar a,#go{border-radius:14px!important;font-weight:700;box-shadow:0 4px 0 #0004,0 6px 16px #0002;transition:transform .1s}
+.btn:active,form button:active,header button:active,.bar a:active,#go:active{box-shadow:none;translate:0 4px}.tabs a{display:inline-block;padding:9px 14px;margin:3px;border-radius:12px;background:#1747d1;color:#fff;text-decoration:none;font-weight:700;box-shadow:0 4px 0 #0d2a80}</style><style>:is(nav a,.tabs a,a[href="index.html"]:not(.b),.bar a){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:8px 14px!important;border-radius:14px!important;background:linear-gradient(180deg,#3b6df0,#1747d1)!important;color:#fff!important;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #0d2a80;transition:transform .1s,filter .1s}
+:is(nav a,.tabs a,a[href="index.html"]:not(.b),.bar a):hover{filter:brightness(1.12)}:is(nav a,.tabs a,a[href="index.html"]:not(.b),.bar a):active{transform:translateY(4px);box-shadow:none}
+nav a.here{background:linear-gradient(180deg,#ffd04d,#ffb400)!important;color:#101828!important;box-shadow:0 4px 0 #a87400}
+nav.open{grid-template-columns:1fr 1fr;gap:10px;padding:6px 0}nav{gap:10px}.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs a{margin:0}
+.bar{gap:6px;padding:8px!important}.bar a{font-size:13px;gap:3px;padding:6px 2px!important}
+:is(nav,.tabs) a[href="index.html"]::before,a[href="index.html"]:not(nav a,.tabs a,.bar a,.b)::before{content:"🏠"}
+:is(nav,.tabs) a[href*="?p=services"]::before{content:"🧰"}
+:is(nav,.tabs) a[href*="?p=about"]::before{content:"👷"}
+:is(nav,.tabs) a[href*="?p=faq"]::before{content:"❓"}
+:is(nav,.tabs) a[href*="?p=contact"]::before{content:"📍"}
+:is(nav,.tabs) a[href*="?p=book"]::before{content:"📅"}
+:is(nav,.tabs) a[href*="?p=track"]::before{content:"🔎"}
+:is(nav,.tabs) a[href*="?p=acc"]::before{content:"👤"}
+:is(nav,.tabs) a[href="invoice.html"]::before{content:"🧾"}
+:is(nav,.tabs) a[href="admin.html"]::before{content:"⚙️"}
+</style></body></html>

@@ -5,8 +5,8 @@ input,select,textarea,button{box-sizing:border-box;width:100%;padding:12px;margi
 button{background:#2563eb;color:#fff;border:0;cursor:pointer}a{color:#2563eb}body{background:#e9e4d8 radial-gradient(#8886 1px,transparent 1.5px) 0 0/22px 22px}
 section{background:#fbf8f0;border:2px solid #fff;border-top:10px solid #101828;box-shadow:0 6px 0 #0002}
 button{background:#1747d1;box-shadow:0 4px 0 #0d2a80;font-weight:700}button:active{transform:translateY(3px);box-shadow:none}</style></head><body>
-<a href="index.html">← হোম</a>
-<p class="tabs"><a href="app.html?p=book">বুকিং</a> · <a href="app.html?p=track">ট্র্যাকিং</a> · <a href="app.html?p=acc">অ্যাকাউন্ট</a> · <a href="invoice.html">ইনভয়েস</a></p>
+<a href="index.html">হোম</a>
+<p class="tabs"><a href="app.html?p=book">বুকিং</a> · <a href="app.html?p=track">ট্র্যাকিং</a> · <a href="app.html?p=acc">অ্যাকাউন্ট</a> · <a href="invoice.html">ইনভয়েস</a> · <a href="admin.html">Admin</a> · <a href="technician.html">টেকনিশিয়ান</a></p>
 <style>body[data-p] section{display:none}body[data-p="book"] #book,body[data-p="track"] #track,body[data-p="acc"] #acc{display:block}</style>
 <script>(function(){var p=new URLSearchParams(location.search).get('p');document.body.dataset.p=['book','track','acc'].indexOf(p)<0?'acc':p})()</script>
 <p id="msg" role="status"></p>
@@ -55,4 +55,20 @@ function tools(rows){var L=$('list'),count=function(s){return rows.filter(functi
 el('p','মোট: '+rows.length+' | অপেক্ষমাণ: '+count('Pending')+' | চলছে: '+count('In Progress')+' | সম্পন্ন: '+count('Completed'),L);
 var q=el('input','',L);q.placeholder='ID, নাম বা মোবাইল দিয়ে খুঁজুন';
 q.oninput=function(){var v=q.value.trim().toLowerCase();L.querySelectorAll('p[data-row]').forEach(function(p){var h=p.textContent.toLowerCase().indexOf(v)<0;p.hidden=h;p.nextElementSibling.hidden=h})}}
-</script></body></html>
+</script><style>.btn,form button,header button,.bar a,#go{border-radius:14px!important;font-weight:700;box-shadow:0 4px 0 #0004,0 6px 16px #0002;transition:transform .1s}
+.btn:active,form button:active,header button:active,.bar a:active,#go:active{box-shadow:none;translate:0 4px}.tabs a{display:inline-block;padding:9px 14px;margin:3px;border-radius:12px;background:#1747d1;color:#fff;text-decoration:none;font-weight:700;box-shadow:0 4px 0 #0d2a80}</style><style>:is(nav a,.tabs a,a[href="index.html"]:not(.b),.bar a){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:8px 14px!important;border-radius:14px!important;background:linear-gradient(180deg,#3b6df0,#1747d1)!important;color:#fff!important;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #0d2a80;transition:transform .1s,filter .1s}
+:is(nav a,.tabs a,a[href="index.html"]:not(.b),.bar a):hover{filter:brightness(1.12)}:is(nav a,.tabs a,a[href="index.html"]:not(.b),.bar a):active{transform:translateY(4px);box-shadow:none}
+nav a.here{background:linear-gradient(180deg,#ffd04d,#ffb400)!important;color:#101828!important;box-shadow:0 4px 0 #a87400}
+nav.open{grid-template-columns:1fr 1fr;gap:10px;padding:6px 0}nav{gap:10px}.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs a{margin:0}
+.bar{gap:6px;padding:8px!important}.bar a{font-size:13px;gap:3px;padding:6px 2px!important}
+:is(nav,.tabs) a[href="index.html"]::before,a[href="index.html"]:not(nav a,.tabs a,.bar a,.b)::before{content:"🏠"}
+:is(nav,.tabs) a[href*="?p=services"]::before{content:"🧰"}
+:is(nav,.tabs) a[href*="?p=about"]::before{content:"👷"}
+:is(nav,.tabs) a[href*="?p=faq"]::before{content:"❓"}
+:is(nav,.tabs) a[href*="?p=contact"]::before{content:"📍"}
+:is(nav,.tabs) a[href*="?p=book"]::before{content:"📅"}
+:is(nav,.tabs) a[href*="?p=track"]::before{content:"🔎"}
+:is(nav,.tabs) a[href*="?p=acc"]::before{content:"👤"}
+:is(nav,.tabs) a[href="invoice.html"]::before{content:"🧾"}
+:is(nav,.tabs) a[href="admin.html"]::before{content:"⚙️"}
+</style></body></html>
