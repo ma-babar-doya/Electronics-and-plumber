@@ -1,0 +1,31 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>মা বাবার দোয়া</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;max-width:720px;padding:16px;font:16px/1.7 sans-serif;background:#f8fafc;color:#0f172a}.c{background:#fff;border-radius:14px;padding:16px;margin:10px 0;box-shadow:0 4px 14px #0001}
+a.b,button{display:inline-block;border:0;border-radius:12px;background:#1747d1;color:#fff;padding:10px 16px;margin:3px;font:inherit;text-decoration:none}input,select,textarea{width:100%;padding:11px;margin:4px 0;border:1px solid #94a3b8;border-radius:8px;font:inherit}img{width:100%;border-radius:10px}</style></head><body>
+<a class="b" href="index.html">🏠 হোম</a><a class="b" href="app.html?p=book">📅 বুকিং</a><h1 id="h"></h1><p id="msg" role="status"></p><div id="m"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>window.SB_URL='https://ybqrozjifhsnvavarkxa.supabase.co';
+window.SB_KEY='sb_publishable_DBwy-7PiN3LxYiH1EbQDdA_k_TAq5CL';
+</script>
+<script>
+var $=function(i){return document.getElementById(i)},say=function(t){$('msg').textContent=t},db=supabase.createClient(window.SB_URL,window.SB_KEY),M=$('m');
+function el(t,v,p,c){var e=document.createElement(t);if(v!=null)e.textContent=v;if(c)e.className=c;p.append(e);return e}
+var p=new URLSearchParams(location.search).get('p'),titles={electrical:'⚡ ইলেকট্রিক্যাল সার্ভিস',plumbing:'💧 প্লাম্বিং সার্ভিস',area:'📍 সেবার এলাকা',gallery:'🖼 কাজের গ্যালারি',reviews:'⭐ গ্রাহকের মতামত',tech:'👷 আমাদের টেকনিশিয়ান'};
+if(!titles[p])p='electrical';$('h').textContent=titles[p];
+var lists={electrical:['বৈদ্যুতিক লাইন','লাইট ও ফ্যান','সুইচ, সকেট, বোর্ড','সেবা ও নতুন সংযোগ','অন্যান্য ইলেকট্রিক কাজ'],plumbing:['পানির পাইপলাইন','কল, বেসিন, বাথরুম','লিকেজ মেরামত','ট্যাংক ও ওভারহেড লাইন','অন্যান্য প্লাম্বিং কাজ'],area:['বাংলাদেশজুড়ে সার্ভিস','রংপুর বিভাগে দ্রুত সেবা','ঠিকানা: মধ্য খামার বজরা, উলিপুর, কুড়িগ্রাম']};
+var admin=false;
+async function load(){M.textContent='';admin=(await db.rpc('is_admin')).data===true;
+if(lists[p]){lists[p].forEach(function(t){el('div','✅ '+t,M,'c')});return}
+var r=p==='tech'?await db.rpc('public_technicians'):await db.from(p).select('*').order('created_at',{ascending:false}).limit(100);
+if(r.error)return say('তথ্য আনা যায়নি: '+r.error.message);if(!r.data.length)el('p','এখনো কিছু যোগ করা হয়নি।',M);
+r.data.forEach(function(x){var d=el('div',null,M,'c');
+if(p==='tech'){el('b',x.name,d);el('div',x.skill+' • '+x.area,d);return}
+if(p==='gallery'){var i=el('img',null,d);i.src=x.url;i.alt=x.title;i.loading='lazy';el('b',x.title,d)}
+else{el('b',x.name+' '+'★'.repeat(x.rating),d);el('div',x.comment,d);if(!x.approved)el('button','অনুমোদন দিন',d).onclick=function(){act(db.from('reviews').update({approved:true}).eq('id',x.id))}}
+if(admin){var b=el('button','মুছুন',d);b.onclick=function(){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='নিশ্চিত?';return}act(db.from(p).delete().eq('id',x.id))}}});
+if(p==='reviews')form('<input name="name" placeholder="আপনার নাম" required><select name="rating"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select><textarea name="comment" placeholder="মতামত" required></textarea><button>জমা দিন</button>',async function(f){var q=await db.from('reviews').insert(Object.fromEntries(new FormData(f)));if(q.error)return say(q.error.message);f.reset();say('ধন্যবাদ! অনুমোদনের পর প্রকাশ হবে।')});
+if(p==='gallery'&&admin)form('<input name="title" placeholder="কাজের নাম" required><input name="file" type="file" accept="image/*" required><button>ছবি যোগ করুন</button>',async function(f){var file=f.elements.file.files[0];if(file.size>3e6)return say('ছবি ৩ MB-এর ছোট হতে হবে');say('আপলোড হচ্ছে…');
+var n=Date.now()+'.'+file.name.split('.').pop(),u=await db.storage.from('gallery').upload(n,file);if(u.error)return say(u.error.message);
+await act(db.from('gallery').insert({title:f.elements.title.value,url:db.storage.from('gallery').getPublicUrl(n).data.publicUrl}))})}
+async function act(q){var r=await q;if(r.error)return say(r.error.message);say('সম্পন্ন');load()}
+function form(h,fn){var f=el('form',null,M,'c');f.innerHTML=h;f.onsubmit=function(e){e.preventDefault();fn(f)}}
+load();
+</script></body></html>
