@@ -1,0 +1,29 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>প্রোফাইল | মা বাবার দোয়া</title><style>*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#e8ecf6;font:15px/1.6 sans-serif}header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;background:#161d33;border-bottom:4px solid #ffb400}header b{flex:1;font-size:18px}
+main{max-width:900px;margin:auto;padding:14px}a{color:inherit;text-decoration:none}
+button,.b{display:inline-block;border:0;border-radius:12px;padding:10px 15px;margin:3px;background:linear-gradient(180deg,#3b6df0,#1747d1);color:#fff;font:700 14px sans-serif;box-shadow:0 4px 0 #0d2a80;cursor:pointer}
+button:active,.b:active{transform:translateY(4px);box-shadow:none}.on{background:#ffb400;color:#101828;box-shadow:0 4px 0 #a87400}.g{background:#0e9f6e;box-shadow:0 4px 0 #076647}
+select,input{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #3a4568;background:#161d33;color:#fff;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.stat,.item{background:#161d33;border-radius:16px;padding:14px}.stat{border-top:4px solid #ffb400}.stat strong{display:block;font-size:24px}.item{margin:10px 0}#menu{display:flex;flex-wrap:wrap;gap:4px;position:sticky;top:0;background:#0b1020;padding:8px 0;z-index:2}.bar{height:10px;border-radius:6px;min-width:3px;background:linear-gradient(90deg,#ffb400,#10b981);margin-bottom:6px}[hidden]{display:none!important}</style></head><body>
+<header><b>👤 প্রোফাইল</b><a class="b" href="admin.html">Admin</a><a class="b" href="manage.html">ব্যবস্থাপনা</a></header>
+<main><p id="msg" role="status">লোড হচ্ছে…</p>
+<form id="lf" hidden><input name="email" type="email" placeholder="ইমেইল" required><input name="password" type="password" placeholder="পাসওয়ার্ড" required><button>লগইন</button></form>
+<div id="me" hidden><form id="pw"><h3>পাসওয়ার্ড বদলান</h3><input name="p" type="password" minlength="8" placeholder="নতুন পাসওয়ার্ড" required><button>সংরক্ষণ</button></form><button id="out">লগআউট</button><button id="all">সব ডিভাইস থেকে লগআউট</button>
+<div id="adm" hidden><form id="rf"><h3>কর্মীর Role</h3><input name="p_email" type="email" placeholder="কর্মীর ইমেইল" required><select name="p_role"><option value="manager">Manager</option><option value="accountant">Accountant</option><option value="support">Support</option><option value="none">Role সরান</option></select><button>সংরক্ষণ</button></form><div id="staff"></div><h3>সাম্প্রতিক কার্যক্রম</h3><div id="log"></div></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>window.SB_URL='https://ybqrozjifhsnvavarkxa.supabase.co';
+window.SB_KEY='sb_publishable_DBwy-7PiN3LxYiH1EbQDdA_k_TAq5CL';
+</script>
+<script>
+var $=function(i){return document.getElementById(i)},say=function(t){$('msg').textContent=t},db=supabase.createClient(window.SB_URL,window.SB_KEY);
+function el(t,v,p,c){var e=document.createElement(t);if(v!=null)e.textContent=v;if(c)e.className=c;p.append(e);return e}
+async function load(){var u=(await db.auth.getSession()).data.session;$('lf').hidden=!!u;$('me').hidden=!u;if(!u)return say('লগইন করুন।');
+var r=await db.rpc('my_role');say(u.user.email+' • '+(r.error?'part2.sql চালান':r.data||'গ্রাহক'));$('adm').hidden=r.data!=='admin';if(r.data!=='admin')return;
+var s=await db.rpc('list_staff'),S=$('staff');S.textContent='';(s.data||[]).forEach(function(x){el('div',x.email+' • '+x.role,S,'item')});
+var l=await db.from('activity_log').select('*').order('id',{ascending:false}).limit(50),L=$('log');L.textContent='';if(l.error)return say(l.error.message);
+(l.data||[]).forEach(function(x){var d=el('details',null,L,'item');el('summary',new Date(x.at).toLocaleString('bn-BD')+' • '+x.who+' • '+x.action+' • '+x.tbl,d);el('div','আগে: '+JSON.stringify(x.old_data),d);el('div','পরে: '+JSON.stringify(x.new_data),d)})}
+$('lf').onsubmit=async function(e){e.preventDefault();var r=await db.auth.signInWithPassword(Object.fromEntries(new FormData(this)));if(r.error)return say(r.error.message);load()};
+$('pw').onsubmit=async function(e){e.preventDefault();var r=await db.auth.updateUser({password:this.elements.p.value});if(r.error)return say(r.error.message);this.reset();say('পাসওয়ার্ড বদলেছে')};
+$('out').onclick=async function(){await db.auth.signOut({scope:'local'});load()};
+$('all').onclick=async function(){await db.auth.signOut({scope:'global'});load()};
+$('rf').onsubmit=async function(e){e.preventDefault();var r=await db.rpc('set_role',Object.fromEntries(new FormData(this)));await load();say(r.error?r.error.message:r.data)};
+load();
+</script></body></html>

@@ -13,7 +13,7 @@ button{background:#1747d1;box-shadow:0 4px 0 #0d2a80;font-weight:700}button:acti
 <section id="book"><h2>সার্ভিস বুকিং</h2><form id="bf">
 <input name="p_name" placeholder="নাম" required><input name="p_phone" placeholder="মোবাইল (01XXXXXXXXX)" pattern="01[0-9]{9}" required>
 <input name="p_service" id="svc" placeholder="কোন সেবা" required><input name="p_address" placeholder="ঠিকানা" required>
-<input name="p_date" type="date" aria-label="পছন্দের তারিখ"><textarea name="p_problem" placeholder="সমস্যার বিবরণ" required></textarea><label><input type="checkbox" required style="width:auto"> আমি <a href="terms.html">শর্তাবলি</a> মেনে নিচ্ছি</label><button>বুকিং জমা দিন</button></form></section>
+<input name="p_date" type="date" aria-label="পছন্দের তারিখ"><textarea name="p_problem" placeholder="সমস্যার বিবরণ" required></textarea><label><input type="checkbox" required style="width:auto"> আমি <a href="terms.html">শর্তাবলি</a> মেনে নিচ্ছি</label><label><input type="checkbox" id="urg" style="width:auto"> 🚨 জরুরি সার্ভিস দরকার</label><datalist id="sl"></datalist><datalist id="al"></datalist><button>বুকিং জমা দিন</button></form></section>
 <section id="track"><h2>বুকিং ট্র্যাকিং</h2><form id="tf"><input name="p_code" placeholder="Booking ID" required><input name="p_phone" placeholder="মোবাইল" required><button>অবস্থা দেখুন</button></form><p id="tr"></p></section>
 <section id="acc"><h2>অ্যাকাউন্ট</h2><form id="lf"><input name="email" type="email" placeholder="ইমেইল" required><input name="password" type="password" minlength="8" placeholder="পাসওয়ার্ড" required>
 <button value="in">লগইন</button><button value="up">নতুন অ্যাকাউন্ট</button></form><button id="out" hidden>লগআউট</button><div id="list"></div></section>
@@ -28,7 +28,7 @@ var data=function(f){var o=Object.fromEntries(new FormData(f));if(o.p_date==='')
 $('svc').value=new URLSearchParams(location.search).get('s')||'';
 if(URL_.indexOf('YOUR_')===0){say('ডেটাবেজ এখনো সংযুক্ত হয়নি।');document.querySelectorAll('button').forEach(function(b){b.disabled=true})}
 else{var db=supabase.createClient(URL_,KEY),S=['Pending','Confirmed','Technician Assigned','In Progress','Completed','Cancelled'];
-$('bf').onsubmit=async function(e){e.preventDefault();var b=e.submitter;b.disabled=true;var r=await db.rpc('create_booking',data(this));b.disabled=false;
+$('bf').onsubmit=async function(e){e.preventDefault();var b=e.submitter;b.disabled=true;var r=await db.rpc('create_booking',(function(o){if($('urg').checked)o.p_problem='🚨 জরুরি: '+o.p_problem;return o})(data(this)));b.disabled=false;
 if(r.error)return say('বুকিং হয়নি: '+r.error.message);done(r.data,data(this));this.reset();say('বুকিং সফল। ID লিখে রাখুন।')};
 $('tf').onsubmit=async function(e){e.preventDefault();var r=await db.rpc('track_booking',data(this)),x=r.data&&r.data[0];
 if(r.error||!x){$('tr').textContent=r.error?r.error.message:'কোনো বুকিং পাওয়া যায়নি।';return}timeline(x)};
@@ -43,6 +43,8 @@ if(admin){var s=document.createElement('select');S.forEach(function(v){s.add(new
 s.onchange=async function(){var q=await db.from('bookings').update({status:s.value}).eq('id',x.id);say(q.error?q.error.message:'আপডেট হয়েছে');load()};L.append(s)}})}
 load()}
 
+if(window.SB_URL&&typeof db!=='undefined'){$('svc').setAttribute('list','sl');$('bf').elements.p_address.setAttribute('list','al');
+[['services','sl'],['areas','al']].forEach(function(a){db.from(a[0]).select('name').eq('active',true).then(function(r){(r.data||[]).forEach(function(x){$(a[1]).append(new Option(x.name))})})})}
 function el(t,v,p){var e=document.createElement(t);if(v)e.textContent=v;if(p)p.append(e);return e}
 function done(id,d){var old=$('ok');if(old)old.remove();var box=el('div','',null);box.id='ok';$('book').append(box);el('h3','Booking ID: '+id,box);
 var b=el('button','ID কপি করুন',box);b.onclick=function(){navigator.clipboard.writeText(id).then(function(){say('কপি হয়েছে')},function(){say('কপি হয়নি, ID লিখে রাখুন')})};

@@ -1,0 +1,9 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>অভিযোগ | মা বাবার দোয়া</title>
+<style>body{margin:0 auto;max-width:560px;padding:16px;font:16px/1.7 sans-serif;background:#f4f9f6;color:#173326}form{background:#fff;border-radius:18px;padding:18px}input,textarea,button{box-sizing:border-box;width:100%;padding:12px;margin:5px 0;border:1px solid #b9d6c6;border-radius:10px;font:inherit}button{background:#0b7a3b;color:#fff;border:0}</style></head><body>
+<a href="index.html">← হোম</a><h1>📣 অভিযোগ জানান</h1><p id="msg" role="status"></p>
+<form id="f"><input name="name" placeholder="আপনার নাম" maxlength="80" required><input name="phone" placeholder="মোবাইল" pattern="01[0-9]{9}" required><input name="booking_code" placeholder="Booking ID (ঐচ্ছিক)" maxlength="20"><textarea name="detail" rows="4" maxlength="1000" placeholder="কী সমস্যা হয়েছে" required></textarea><button>জমা দিন</button></form>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>window.SB_URL='https://ybqrozjifhsnvavarkxa.supabase.co';
+window.SB_KEY='sb_publishable_DBwy-7PiN3LxYiH1EbQDdA_k_TAq5CL';
+</script>
+<script>var db=supabase.createClient(window.SB_URL,window.SB_KEY),f=document.getElementById('f'),M=document.getElementById('msg');
+f.onsubmit=async function(e){e.preventDefault();var r=await db.from('complaints').insert(Object.fromEntries(new FormData(f)));if(r.error){M.textContent='জমা হয়নি: '+r.error.message;return}f.reset();M.textContent='আপনার অভিযোগ জমা হয়েছে। আমরা যোগাযোগ করব।'};</script></body></html>

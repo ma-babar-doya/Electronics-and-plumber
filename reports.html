@@ -1,0 +1,38 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>রিপোর্ট | মা বাবার দোয়া</title><style>*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#e8ecf6;font:15px/1.6 sans-serif}header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;background:#161d33;border-bottom:4px solid #ffb400}header b{flex:1;font-size:18px}
+main{max-width:900px;margin:auto;padding:14px}a{color:inherit;text-decoration:none}
+button,.b{display:inline-block;border:0;border-radius:12px;padding:10px 15px;margin:3px;background:linear-gradient(180deg,#3b6df0,#1747d1);color:#fff;font:700 14px sans-serif;box-shadow:0 4px 0 #0d2a80;cursor:pointer}
+button:active,.b:active{transform:translateY(4px);box-shadow:none}.on{background:#ffb400;color:#101828;box-shadow:0 4px 0 #a87400}.g{background:#0e9f6e;box-shadow:0 4px 0 #076647}
+select,input{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #3a4568;background:#161d33;color:#fff;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.stat,.item{background:#161d33;border-radius:16px;padding:14px}.stat{border-top:4px solid #ffb400}.stat strong{display:block;font-size:24px}.item{margin:10px 0}#menu{display:flex;flex-wrap:wrap;gap:4px;position:sticky;top:0;background:#0b1020;padding:8px 0;z-index:2}.bar{height:10px;border-radius:6px;min-width:3px;background:linear-gradient(90deg,#ffb400,#10b981);margin-bottom:6px}[hidden]{display:none!important}</style><style>@media print{header,#tools,#q,#found{display:none}}</style></head><body>
+<header><b>📈 রিপোর্ট ও খোঁজা</b><a class="b" href="admin.html">← Admin</a></header>
+<main><p id="msg" role="status">লোড হচ্ছে…</p><input id="q" type="search" placeholder="ID, নাম, মোবাইল, ইনভয়েস বা Transaction ID খুঁজুন"><div id="found"></div>
+<div id="tools">শুরু <input id="a" type="date"> শেষ <input id="z" type="date"><button id="pr">🖨 প্রিন্ট / PDF</button><button id="cs">⬇ CSV</button></div><div id="rep"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>window.SB_URL='https://ybqrozjifhsnvavarkxa.supabase.co';
+window.SB_KEY='sb_publishable_DBwy-7PiN3LxYiH1EbQDdA_k_TAq5CL';
+</script>
+<script>
+var $=function(i){return document.getElementById(i)},say=function(t){$('msg').textContent=t},db=supabase.createClient(window.SB_URL,window.SB_KEY),D={},lines=[];
+function el(t,v,p,c){var e=document.createElement(t);if(v!=null)e.textContent=v;if(c)e.className=c;p.append(e);return e}
+function day(v){return v?new Date(v).toLocaleDateString('en-CA'):''}
+function within(v){var d=day(v);return(!$('a').value||d>=$('a').value)&&(!$('z').value||d<=$('z').value)}
+function block(title,rows){var d=el('div',null,$('rep'),'item');el('b',title,d);rows.forEach(function(r){el('div',r[0]+' : '+r[1],d);lines.push([title,r[0],r[1]])})}
+function count(l,f){var o={};l.forEach(function(x){var k=f(x);o[k]=(o[k]||0)+1});return Object.entries(o).sort(function(a,b){return b[1]-a[1]})}
+function sum(l){return l.reduce(function(a,x){return a+Number(x.amount)},0)}
+function draw(){$('rep').textContent='';lines=[];var b=D.bookings.filter(function(x){return within(x.created_at)}),p=D.payments.filter(function(x){return within(x.paid_on)}),e=D.expenses.filter(function(x){return within(x.spent_on)});
+block('সারাংশ',[['বুকিং',b.length],['পেমেন্ট আদায় ৳',sum(p)],['খরচ ৳',sum(e)],['পার্থক্য ৳',sum(p)-sum(e)]]);
+block('বুকিংয়ের অবস্থা',count(b,function(x){return x.status}));
+block('সেবা অনুযায়ী',count(b.flatMap(function(x){return x.service.split(', ')}),function(x){return x}));
+block('পেমেন্ট মাধ্যম',count(p,function(x){return x.method}));
+block('টেকনিশিয়ানের সম্পন্ন কাজ',D.technicians.map(function(t){return[t.name,b.filter(function(x){return x.technician_id===t.user_id&&x.status==='Completed'}).length]}));
+block('অভিযোগ',count(D.complaints.filter(function(x){return within(x.created_at)}),function(x){return x.status}));
+block('কম স্টক',D.inventory.filter(function(x){return Number(x.stock)<=Number(x.min_stock)}).map(function(x){return[x.name,x.stock]}))}
+$('q').oninput=function(){var v=this.value.trim().toLowerCase(),F=$('found');F.textContent='';if(v.length<2)return;var n=0;
+[['bookings',['code','name','phone','service','address']],['invoices',['code','name','phone']],['payments',['booking_code','txn']],['technicians',['name','phone','area']],['complaints',['name','phone','booking_code']]].forEach(function(s){
+D[s[0]].forEach(function(x){var t=s[1].map(function(k){return x[k]||''}).join(' • ');if(n<30&&t.toLowerCase().indexOf(v)>-1){n++;el('div',s[0]+': '+t,F,'item')}})});if(!n)el('p','কিছু পাওয়া যায়নি।',F)};
+$('a').onchange=$('z').onchange=draw;$('pr').onclick=function(){print()};
+$('cs').onclick=function(){var c=function(v){v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(function(r){return r.map(c).join(',')}).join('\n')],{type:'text/csv'}));a.download='report.csv';a.click()};
+(async function(){if((await db.rpc('is_admin')).data!==true){$('tools').hidden=$('q').hidden=true;return say('আগে Admin পাতায় লগইন করুন।')}
+var miss=[];for(var n of ['bookings','payments','expenses','technicians','complaints','inventory','invoices']){var r=await db.from(n).select('*').limit(1000);D[n]=r.data||[];if(r.error)miss.push(n)}
+say(miss.length?'এই তথ্য আনা যায়নি: '+miss.join(', '):'');draw()})();
+</script></body></html>
