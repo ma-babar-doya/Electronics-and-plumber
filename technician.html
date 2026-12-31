@@ -22,12 +22,15 @@ var t=await db.from('technicians').select('*').eq('user_id',u.user.id).maybeSing
 if(!t.data){$('pf').hidden=false;return say('আবেদন সম্পূর্ণ করুন।')}
 if(!t.data.approved)return say(t.data.name+', আপনার আবেদন Admin অনুমোদনের অপেক্ষায় আছে।');
 var r=await db.from('bookings').select('*').eq('technician_id',u.user.id).order('id',{ascending:false});if(r.error)return say(r.error.message);
-say('স্বাগতম, '+t.data.name);if(!r.data.length)el('p','এখনো কোনো কাজ দেওয়া হয়নি।',J);
-r.data.forEach(function(x){var d=el('div',null,J,'item');el('b',x.code+' • '+S[x.status],d);el('div',x.service,d);el('div',x.name+' • '+x.address,d);el('div',x.problem,d);el('a','📞 কল',d,'b').href='tel:'+x.phone;
+say('স্বাগতম, '+t.data.name+' • '+t.data.skill+' • '+t.data.area);
+var G=el('div',null,J,'grid'),cnt=function(s){return r.data.filter(function(x){return x.status===s}).length};
+[['নতুন কাজ','Technician Assigned'],['চলছে','In Progress'],['সম্পন্ন','Completed']].forEach(function(a){el('strong',cnt(a[1]),el('div',a[0],G,'stat'))});
+var order=['In Progress','Technician Assigned'];r.data.sort(function(a,b){var i=order.indexOf(a.status),k=order.indexOf(b.status);return(i<0?9:i)-(k<0?9:k)});if(!r.data.length)el('p','এখনো কোনো কাজ দেওয়া হয়নি।',J);
+r.data.forEach(function(x){var d=el('div',null,J,'item');el('b',x.code+' • '+S[x.status],d);el('div',x.service,d);el('div',x.name+' • '+x.address,d);el('div',x.problem,d);el('div','পছন্দের তারিখ: '+(x.preferred||'উল্লেখ নেই'),d);el('a','📞 কল',d,'b').href='tel:'+x.phone;el('a','💬 WhatsApp',d,'b g').href='https://wa.me/88'+x.phone;el('a','🗺 মানচিত্র',d,'b').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.address);
 var next=x.status==='Technician Assigned'?['In Progress','▶ কাজ শুরু']:x.status==='In Progress'?['Completed','✅ কাজ শেষ']:null;
 if(next)el('button',next[1],d,'g').onclick=async function(){var q=await db.rpc('tech_status',{p_id:x.id,p_status:next[0]});if(q.error||!q.data)return say(q.error?q.error.message:'আপডেট হয়নি');load()}})}
 $('lf').onsubmit=async function(e){e.preventDefault();var up=e.submitter.value==='up',r=await db.auth[up?'signUp':'signInWithPassword'](Object.fromEntries(new FormData(this)));
 if(r.error)return say(r.error.message);if(up&&!r.data.session)return say('ইমেইল যাচাই করুন, তারপর লগইন করুন।');load()};
 $('pf').onsubmit=async function(e){e.preventDefault();var r=await db.from('technicians').insert(Object.fromEntries(new FormData(this)));if(r.error)return say(r.error.message);load()};
-$('out').onclick=async function(){await db.auth.signOut();load()};load();
+$('out').onclick=async function(){await db.auth.signOut();load()};load();setInterval(function(){if(!document.hidden&&$('lf').hidden&&$('pf').hidden)load()},60000);
 </script></body></html>

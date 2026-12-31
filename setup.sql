@@ -8,7 +8,7 @@ create table bookings(
  user_id uuid references auth.users on delete set null default auth.uid(),
  name text not null check(length(name) between 2 and 80),
  phone text not null check(phone ~ '^01[0-9]{9}$'),
- service text not null check(length(service)<300),
+ service text not null check(length(service)<600),
  address text not null check(length(address)<300),
  problem text not null check(length(problem)<1000),
  preferred date,
