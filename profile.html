@@ -26,4 +26,13 @@ $('out').onclick=async function(){await db.auth.signOut({scope:'local'});load()}
 $('all').onclick=async function(){await db.auth.signOut({scope:'global'});load()};
 $('rf').onsubmit=async function(e){e.preventDefault();var r=await db.rpc('set_role',Object.fromEntries(new FormData(this)));await load();say(r.error?r.error.message:r.data)};
 load();
-</script></body></html>
+</script><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"><style id="unify">
+body:not(.dark){background:#f4f9f6!important;color:#173326!important}body{font-family:'Hind Siliguri',sans-serif!important}
+header:not(.ubar){background:#0b7a3b!important}h1,h2,h3{color:#0b7a3b}body.dark h1,body.dark h2,body.dark h3{color:#6ee7a8}header b,.ubar a{color:#fff!important}
+body:not(.dark) :is(section,form,.item,.stat,.c,details){background:#fff!important;color:#173326!important;border-radius:18px;box-shadow:0 8px 24px #0b7a3b17}
+body:not(.dark) :is(input,select,textarea){background:#fff!important;color:#173326!important;border:1px solid #b9d6c6!important}
+:is(button,a.b):not(.card button):not(.hm>div>*):not(header *){background:#0b7a3b!important;color:#fff!important;border-radius:10px!important;box-shadow:none!important;border:0}
+:is(button,a.b).on:not(.hm>div>*){background:#ffb400!important;color:#101828!important}
+.tabs a{background:#0b7a3b!important;box-shadow:none!important}.stat{border-left-color:#0b7a3b}.stat strong{color:#0b7a3b}
+.ubar{display:flex;justify-content:space-between;gap:10px;background:#0b7a3b;padding:12px 16px;border-radius:0 0 18px 18px;margin-bottom:14px;font-weight:700}.ubar a{text-decoration:none}
+</style></body></html>
