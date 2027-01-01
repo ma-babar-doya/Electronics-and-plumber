@@ -82,4 +82,29 @@ body:not(.dark) :is(input,select,textarea){background:#fff!important;color:#1733
 :is(button,a.b).on:not(.hm>div>*){background:#ffb400!important;color:#101828!important}
 .tabs a{background:#0b7a3b!important;box-shadow:none!important}.stat{border-left-color:#0b7a3b}.stat strong{color:#0b7a3b}
 .ubar{display:flex;justify-content:space-between;gap:10px;background:#0b7a3b;padding:12px 16px;border-radius:0 0 18px 18px;margin-bottom:14px;font-weight:700}.ubar a{text-decoration:none}
-</style><script>(function(){if(document.querySelector('header,.ubar'))return;var h=document.createElement('div');h.className='ubar';h.innerHTML='<a href="index.html">⚡💧 মা বাবার দোয়া</a><a href="app.html?p=book">📅 বুকিং</a>';document.body.prepend(h)})();</script></body></html>
+</style><script>(function(){if(document.querySelector('header,.ubar'))return;var h=document.createElement('div');h.className='ubar';h.innerHTML='<a href="index.html">⚡💧 মা বাবার দোয়া</a><a href="app.html?p=book">📅 বুকিং</a>';document.body.prepend(h)})();</script><style id="loginlook">
+body #lf:not([hidden]){display:grid!important;gap:12px;max-width:420px;margin:24px auto!important;padding:0 20px 22px!important;border-radius:26px!important;background:#fff!important;box-shadow:0 18px 44px #0b7a3b33!important;overflow:hidden}
+body.in #lf{display:none!important}
+#lf::before{content:"⚡💧\A মা বাবার দোয়া\A অ্যাকাউন্টে প্রবেশ করুন";white-space:pre;text-align:center;margin:0 -20px 6px;padding:26px 12px;background:linear-gradient(135deg,#0b7a3b,#043d1d);color:#fff;font:700 20px/1.7 'Hind Siliguri',sans-serif}
+#lf input{width:100%;box-sizing:border-box;margin:0!important;padding:14px!important;border-radius:12px!important;font-size:16px}
+#lf button{width:100%;margin:0!important;padding:14px!important;border-radius:12px!important;font-size:17px;font-weight:700}
+#lf button[value="up"]{background:#fff!important;color:#0b7a3b!important;border:2px solid #0b7a3b!important}
+</style><style id="appnew">
+body{max-width:560px!important;margin:auto!important;padding:0 14px 30px!important}.ubar,body>a[href="index.html"]{display:none!important}
+.top2{margin:0 -14px;padding:18px 18px 62px;background:linear-gradient(135deg,#0b7a3b,#043d1d);color:#fff;border-radius:0 0 34px 34px}.top2 a{color:#fff;text-decoration:none;font-weight:700}.top2 h1{color:#fff!important;margin:18px 0 0;font-size:30px;line-height:1.4}.top2 p{margin:4px 0 0;opacity:.85}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:-34px 4px 16px;padding:7px;background:#fff;border-radius:20px;box-shadow:0 12px 28px #0b7a3b2e}
+.seg a{text-align:center;padding:10px 4px;border-radius:14px;color:#0b7a3b;text-decoration:none;font-weight:700;font-size:14px}.seg a.on{background:#0b7a3b;color:#fff}
+body section{padding:22px 18px!important;border-radius:26px!important}section>h2{display:none}
+#bf,#tf{display:grid;gap:12px}#bf input:not([type=checkbox]),#bf textarea,#tf input{width:100%;margin:0!important;padding:15px 16px!important;border-radius:14px!important;background:#f4f9f6!important;font-size:16px}
+#bf input:focus,#bf textarea:focus,#tf input:focus{outline:3px solid #0b7a3b55;background:#fff!important}
+#bf button,#tf button{width:100%;padding:16px!important;border-radius:16px!important;font-size:18px;font-weight:700}
+#bf label{font-size:14px}#tr>div{padding:10px 14px;margin:6px 0;border-radius:12px;background:#f4f9f6}
+.more{text-align:center;margin-top:22px;font-size:13px}.more a{margin:0 8px;color:#0b7a3b}
+</style>
+<script>(function(){var p=document.body.dataset.p||'acc',T={book:['সেবা বুক করুন','তথ্য দিন, আমরা যোগাযোগ করব'],track:['কাজের অবস্থা দেখুন','Booking ID ও মোবাইল নম্বর দিন'],acc:['আপনার অ্যাকাউন্ট','লগইন করে নিজের বুকিং দেখুন']}[p];
+function el(t,c,h){var e=document.createElement(t);e.className=c;e.innerHTML=h;return e}
+var top=el('div','top2','<a href="index.html">← মা বাবার দোয়া</a><h1>'+T[0]+'</h1><p>'+T[1]+'</p>');
+var seg=el('nav','seg',[['book','📅 বুকিং'],['track','🔎 ট্র্যাকিং'],['acc','👤 অ্যাকাউন্ট']].map(function(a){return '<a class="'+(a[0]===p?'on':'')+'" href="app.html?p='+a[0]+'">'+a[1]+'</a>'}).join(''));
+var old=document.querySelector('.tabs');if(old)old.remove();document.body.prepend(top,seg);
+var lf=document.getElementById('lf');if(lf)lf.style.boxShadow='none';
+var more=el('p','more','<a href="invoice.html">ইনভয়েস</a><a href="terms.html">শর্তাবলি</a><a href="technician.html">টেকনিশিয়ান</a><a href="admin.html">Admin</a>');document.body.append(more)})();</script></body></html>
