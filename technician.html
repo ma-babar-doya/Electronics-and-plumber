@@ -40,4 +40,25 @@ $('lf').onsubmit=async function(e){e.preventDefault();var up=e.submitter.value==
 if(r.error)return say(r.error.message);if(up&&!r.data.session)return say('ইমেইল যাচাই করুন, তারপর লগইন করুন।');load()};
 $('pf').onsubmit=async function(e){e.preventDefault();var r=await db.from('technicians').insert(Object.fromEntries(new FormData(this)));if(r.error)return say(r.error.message);load()};
 $('out').onclick=async function(){await db.auth.signOut();load()};load();setInterval(function(){if(!document.hidden&&$('lf').hidden&&$('pf').hidden)load()},60000);
-</script></body></html>
+</script><style id="tidy">[hidden]{display:none!important}
+body{background:#f4f7f6!important}body.dark{background:#0f172a!important}
+header{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px;position:sticky;top:0;z-index:20;padding:12px 16px!important;border:0!important;border-radius:0!important;background:#0b5d3b!important}
+header>b{flex:1;font-size:17px!important}
+header>button,header summary{margin:0;padding:9px 14px;border-radius:10px;background:#ffffff22!important;border:0;color:#fff!important;box-shadow:none!important;font-weight:700;cursor:pointer;list-style:none}
+.hm{position:relative}.hm>div{position:absolute;right:0;top:46px;width:220px;background:#fff;border-radius:14px;box-shadow:0 14px 34px #0004;padding:6px;display:grid}
+.hm>div>*{display:block;width:100%;text-align:left;margin:0!important;padding:12px 14px!important;border:0!important;border-bottom:1px solid #eef2f1!important;border-radius:0!important;background:#fff!important;color:#173326!important;box-shadow:none!important;font:600 15px sans-serif;text-decoration:none}
+main{max-width:960px!important;margin:auto!important;padding:16px!important}
+#menu{position:static!important;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))!important;width:auto!important;gap:8px;padding:0!important;margin:0 0 18px!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+#menu button{margin:0!important;min-height:52px;white-space:normal}
+.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.item{margin:12px 0;line-height:1.8}.item button,.item .b{padding:8px 12px;margin:4px 4px 0 0}.item input,.item select{margin:6px 0}h2{margin:18px 0 10px;font-size:20px}
+</style>
+<script>(function(){var h=document.querySelector('header'),d=document.createElement('details'),s=document.createElement('summary'),box=document.createElement('div');
+d.className='hm';s.textContent='☰ মেনু';d.append(s,box);
+Array.from(h.children).forEach(function(e){if(e.tagName!=='B'&&e.id!=='re')box.append(e)});h.append(d);
+var re=document.getElementById('re');if(re){re.textContent='↻';re.setAttribute('aria-label','রিফ্রেশ')}
+document.addEventListener('click',function(e){if(!d.contains(e.target)||box.contains(e.target))d.open=false})})();</script><style id="clean">body.in header>b,body.in #lf,#msg.quiet{display:none!important}body.in header{justify-content:flex-end}body.in header .hm{margin-left:auto}</style>
+<script>(function(){var out=document.getElementById('out'),msg=document.getElementById('msg'),re=document.getElementById('re'),box=document.querySelector('.hm>div');
+if(re&&box){re.textContent='↻ রিফ্রেশ';box.insertBefore(re,out)}
+function sync(){document.body.classList.toggle('in',!out.hidden);msg.classList.toggle('quiet',/^(লগইন: [^|]*$|স্বাগতম)/.test(msg.textContent))}
+new MutationObserver(sync).observe(out,{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(sync).observe(msg,{childList:true,characterData:true,subtree:true});sync()})();</script></body></html>

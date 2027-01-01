@@ -36,8 +36,10 @@ var s=el('div',null,d);Object.keys(S).forEach(function(k){var b=el('button',S[k]
 var u=await db.from('bookings').update({status:k}).eq('id',r.id);if(u.error)return say(u.error.message);r.status=k;stats();draw()}});
 var pick=el('select',null,d);pick.add(new Option('টেকনিশিয়ান বাছুন',''));techs.filter(function(t){return t.approved}).forEach(function(t){pick.add(new Option(t.name+' ('+t.skill+')',t.user_id,false,t.user_id===r.technician_id))});
 var m=meta[r.id]||{},pr=el('input',null,d),nt=el('input',null,d);pr.type='number';pr.min=0;pr.placeholder='চূড়ান্ত মূল্য ৳';pr.value=m.price==null?'':m.price;nt.placeholder='Admin নোট';nt.value=m.note||'';
-el('button','মূল্য ও নোট রাখুন',d).onclick=async function(){var v={booking_id:r.id,price:pr.value===''?null:Number(pr.value),note:nt.value},u=await db.from('booking_admin').upsert(v);if(u.error)return say(u.error.message);meta[r.id]=v;say(r.code+' সংরক্ষণ হয়েছে')};
-pick.onchange=async function(){if(!pick.value)return;var u=await db.from('bookings').update({technician_id:pick.value,status:'Technician Assigned'}).eq('id',r.id);if(u.error)return say(u.error.message);load()}})}
+el('div','কাজের সময় ও কত ঘণ্টা:',d);var vt=el('input',null,d),hr=el('input',null,d);vt.type='datetime-local';hr.type='number';hr.min=0.5;hr.max=24;hr.step=0.5;hr.value=m.hours||2;
+if(m.visit_at){var z=new Date(m.visit_at);vt.value=new Date(z-z.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+el('button','সময়, মূল্য ও নোট রাখুন',d).onclick=async function(){var v={booking_id:r.id,price:pr.value===''?null:Number(pr.value),note:nt.value,visit_at:vt.value?new Date(vt.value).toISOString():null,hours:Number(hr.value)||2},u=await db.from('booking_admin').upsert(v);if(u.error){alert(u.error.message);return say(u.error.message)}meta[r.id]=v;say(r.code+' সংরক্ষণ হয়েছে')};
+pick.onchange=async function(){if(!pick.value)return;var u=await db.from('bookings').update({technician_id:pick.value,status:'Technician Assigned'}).eq('id',r.id);if(u.error){alert(u.error.message);pick.value=r.technician_id||'';return say(u.error.message)}load()}})}
 var invoices=[],techs=[],meta={};
 function plan(){var P=$('plan');P.textContent='';var day=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
 var open=rows.filter(function(r){return r.preferred&&r.status!=='Completed'&&r.status!=='Cancelled'}).sort(function(a,b){return a.preferred<b.preferred?-1:1});
@@ -86,4 +88,25 @@ $('csv').onclick=function(){var cell=function(v){v=String(v==null?'':v);if(/^[=+
 var t=[['ID','নাম','মোবাইল','সেবা','ঠিকানা','অবস্থা','তারিখ']].concat(rows.map(function(r){return[r.code,r.name,r.phone,r.service,r.address,S[r.status],r.created_at.slice(0,10)]}));
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t.map(function(r){return r.map(cell).join(',')}).join('\n')],{type:'text/csv'}));a.download='bookings.csv';a.click()};
 load();
-</script></body></html>
+</script><style id="tidy">[hidden]{display:none!important}
+body{background:#f4f7f6!important}body.dark{background:#0f172a!important}
+header{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px;position:sticky;top:0;z-index:20;padding:12px 16px!important;border:0!important;border-radius:0!important;background:#0b5d3b!important}
+header>b{flex:1;font-size:17px!important}
+header>button,header summary{margin:0;padding:9px 14px;border-radius:10px;background:#ffffff22!important;border:0;color:#fff!important;box-shadow:none!important;font-weight:700;cursor:pointer;list-style:none}
+.hm{position:relative}.hm>div{position:absolute;right:0;top:46px;width:220px;background:#fff;border-radius:14px;box-shadow:0 14px 34px #0004;padding:6px;display:grid}
+.hm>div>*{display:block;width:100%;text-align:left;margin:0!important;padding:12px 14px!important;border:0!important;border-bottom:1px solid #eef2f1!important;border-radius:0!important;background:#fff!important;color:#173326!important;box-shadow:none!important;font:600 15px sans-serif;text-decoration:none}
+main{max-width:960px!important;margin:auto!important;padding:16px!important}
+#menu{position:static!important;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))!important;width:auto!important;gap:8px;padding:0!important;margin:0 0 18px!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+#menu button{margin:0!important;min-height:52px;white-space:normal}
+.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.item{margin:12px 0;line-height:1.8}.item button,.item .b{padding:8px 12px;margin:4px 4px 0 0}.item input,.item select{margin:6px 0}h2{margin:18px 0 10px;font-size:20px}
+</style>
+<script>(function(){var h=document.querySelector('header'),d=document.createElement('details'),s=document.createElement('summary'),box=document.createElement('div');
+d.className='hm';s.textContent='☰ মেনু';d.append(s,box);
+Array.from(h.children).forEach(function(e){if(e.tagName!=='B'&&e.id!=='re')box.append(e)});h.append(d);
+var re=document.getElementById('re');if(re){re.textContent='↻';re.setAttribute('aria-label','রিফ্রেশ')}
+document.addEventListener('click',function(e){if(!d.contains(e.target)||box.contains(e.target))d.open=false})})();</script><style id="clean">body.in header>b,body.in #lf,#msg.quiet{display:none!important}body.in header{justify-content:flex-end}body.in header .hm{margin-left:auto}</style>
+<script>(function(){var out=document.getElementById('out'),msg=document.getElementById('msg'),re=document.getElementById('re'),box=document.querySelector('.hm>div');
+if(re&&box){re.textContent='↻ রিফ্রেশ';box.insertBefore(re,out)}
+function sync(){document.body.classList.toggle('in',!out.hidden);msg.classList.toggle('quiet',/^(লগইন: [^|]*$|স্বাগতম)/.test(msg.textContent))}
+new MutationObserver(sync).observe(out,{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(sync).observe(msg,{childList:true,characterData:true,subtree:true});sync()})();</script></body></html>
