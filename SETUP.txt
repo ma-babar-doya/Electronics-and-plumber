@@ -1,0 +1,13 @@
+মা বাবার দোয়া ওয়েবসাইট: A to Z
+
+১. ZIP ফাইল Extract করুন।
+২. Supabase > SQL Editor: নিচের ক্রমে প্রতিটি ফাইল একবার করে Run করুন।
+   (setup.sql ও invoice.sql আগে চালিয়ে থাকলে বাদ দিন। "already exists" দেখালে স্ক্রিনশট পাঠান।)
+   setup.sql > invoice.sql > technician.sql > expense.sql > features.sql > admin_update.sql > manage.sql > content.sql > part1.sql > part2.sql > part3.sql > part4.sql > part5.sql
+৩. GitHub > Electronics-and-plumber > Add file > Upload files:
+   সব .html, manifest.json, sitemap.xml ও সব ছবি/আইকন দিন। Commit changes চাপুন।
+৪. Supabase > Authentication > URL Configuration > Site URL:
+   https://ma-babar-doya.github.io/Electronics-and-plumber/app.html
+৫. পরীক্ষা: বুকিং দিন > Admin পাতায় দেখুন > টেকনিশিয়ান অনুমোদন দিন > কাজ দিন > ইনভয়েস বানান।
+
+সতর্কতা: secret/service_role key কোথাও দেবেন না। Backup ফাইল GitHub-এ তুলবেন না।

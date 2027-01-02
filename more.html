@@ -17,7 +17,7 @@ if(lists[p]){lists[p].forEach(function(t){el('div','✅ '+t,M,'c')});return}
 var r=p==='tech'?await db.rpc('public_technicians'):await db.from(p).select('*').order('created_at',{ascending:false}).limit(100);
 if(r.error)return say('তথ্য আনা যায়নি: '+r.error.message);if(!r.data.length)el('p','এখনো কিছু যোগ করা হয়নি।',M);
 r.data.forEach(function(x){var d=el('div',null,M,'c');
-if(p==='tech'){el('b',x.name,d);el('div',x.skill+' • '+x.area,d);return}
+if(p==='tech'){if(x.photo&&x.photo.indexOf('data:image/')===0){var im=el('img',null,d);im.src=x.photo;im.alt=x.name;im.style.cssText='width:110px;height:110px;border-radius:50%;object-fit:cover;display:block'}el('b',x.name,d);el('div','🔧 '+x.skill,d);el('div','📍 '+x.area,d);if(x.phone)el('a','📞 '+x.phone,d,'b').href='tel:'+x.phone;return}
 if(p==='gallery'){var i=el('img',null,d);i.src=x.url;i.alt=x.title;i.loading='lazy';el('b',x.title,d)}
 else{el('b',x.name+' '+'★'.repeat(x.rating),d);el('div',x.comment,d);if(!x.approved)el('button','অনুমোদন দিন',d).onclick=function(){act(db.from('reviews').update({approved:true}).eq('id',x.id))}}
 if(admin){var b=el('button','মুছুন',d);b.onclick=function(){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='নিশ্চিত?';return}act(db.from(p).delete().eq('id',x.id))}}});
